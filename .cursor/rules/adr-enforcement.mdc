@@ -1,0 +1,60 @@
+---
+description: "Enforces Architecture Decision Records (ADRs) defined in architecture/ADR/ directory"
+applies_to: ["**/*"]
+---
+
+# Cursor Rules for Konflux Project
+This file enforces the Architecture Decision Records (ADRs) defined in architecture/ADR/
+
+## Core Architectural Principles
+
+### ADR Compliance
+- All code must comply with the accepted ADRs in the `architecture/ADR/` directory
+- When implementing features, follow the architectural patterns and decisions documented in the relevant ADRs
+- If unsure which ADRs apply to your work, review the ADR directory for guidance
+- Respect ADR relationships (superseded, deprecated, relates-to) when following architectural patterns
+
+## Architectural Guidelines
+
+### Key Principles
+Follow the architectural decisions and patterns defined in the ADRs located in `architecture/ADR/`. Key areas covered include:
+
+- **Service Architecture**: Decoupling, loose coupling, service boundaries
+- **Naming Conventions**: Parameter names, resource names, environment variables, labels, namespaces  
+- **Logging Standards**: Structured logging, required fields, audit compliance
+- **Security & Permissions**: RBAC implementation, secret management, access control
+- **Pipeline Standards**: Task behavior, result naming, "Let Pipelines Proceed" principle
+- **Tracing**: OpenTelemetry implementation and trace management
+- **Project Organization**: Multi-version support, component organization
+- **API Design**: Convention over configuration, DRY principles
+- **Feature Management**: Composable features, workspace flexibility
+
+## Implementation Guidelines
+
+### Code Quality
+- Follow established architectural patterns defined in the ADRs
+- Implement proper error handling and logging as specified in relevant ADRs
+- Use appropriate abstraction levels and maintain service boundaries
+- Reference relevant ADRs in code comments when implementing architectural decisions
+
+### Testing and Validation
+- Test implementations according to the standards defined in applicable ADRs
+- Validate that code changes comply with architectural decisions
+- Ensure proper testing coverage for security, permissions, and pipeline behavior
+
+### Documentation and Compliance
+- Document any architectural patterns or decisions in code comments
+- Ensure implementations align with the principles defined in the ADR directory
+- When in doubt about architectural decisions, consult the relevant ADR files
+
+---
+
+## ADR Directory Reference
+For specific architectural guidance, refer to the ADR files in `architecture/ADR/`:
+
+- Review ADRs relevant to your area of work (logging, security, pipelines, etc.)
+- Follow the architectural patterns and decisions documented in accepted ADRs
+- Respect ADR relationships (superseded, deprecated, relates-to)
+- Consult the ADR directory when making implementation decisions
+
+The ADRs cover areas including but not limited to: service architecture, naming conventions, logging standards, security patterns, pipeline behavior, tracing, project organization, API design, and feature management.
