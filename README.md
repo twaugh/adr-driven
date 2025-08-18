@@ -82,3 +82,73 @@ The ADR enforcement rules help with:
 - **API Design**: Applying "convention over configuration" principles
 
 This creates a development environment where architectural decisions are actively enforced during coding, making it easier to maintain consistency across the codebase and ensuring new code follows established patterns.
+
+## Setting Up ADR-Driven Development in Your Own Repository
+
+You can set up this ADR-driven development approach in your own repository by following these steps:
+
+### 1. Add Your ADRs to the Repository
+
+You have several options for including ADRs in your project:
+
+**Option A: Add as a submodule** (if ADRs are in a separate repository):
+```bash
+# Add your architecture repository as a submodule with shallow clone
+git submodule add --depth 1 https://github.com/your-org/architecture architecture
+
+# Initialize and update the submodule
+git submodule update --init
+```
+
+**Option B: Create ADRs directly in your repository**:
+```bash
+# Create a directory for your ADRs
+mkdir -p docs/adr  # or any structure that works for your project
+```
+
+### 2. Create the Cursor Rules File
+
+Create the directory structure and rules file:
+
+```bash
+mkdir -p .cursor/rules
+```
+
+Then create `.cursor/rules/adr-enforcement.mdc` with content that enforces your ADRs. The rules file should include:
+
+#### **Essential Components:**
+- **YAML front matter** with description and `applies_to` patterns
+- **ADR compliance section** that points Cursor to your ADR directory location
+- **Reference to consult ADRs** for specific architectural guidance
+- **Implementation guidelines** for how to follow and reference ADRs in code
+
+The rules file acts as a bridge between Cursor and your ADRs - it tells Cursor where to find the architectural decisions and how to enforce them, but the actual guidelines live in the ADRs themselves.
+
+**See [`.cursor/rules/adr-enforcement.mdc`](.cursor/rules/adr-enforcement.mdc) in this repository for a complete example** that you can adapt for your project.
+
+### 3. Customize for Your Project
+
+1. **Update the ADR directory path**: Change references from `architecture/ADR/` to match your ADR location (e.g., `docs/adr/`, `decisions/`, etc.)
+2. **Focus on relevant ADRs**: Emphasize the architectural areas most important to your domain
+3. **Add project-specific guidance**: Include any additional patterns specific to your use case
+4. **Adjust scope**: Modify `applies_to` patterns if you want to limit enforcement to specific file types
+
+### 4. Commit and Share
+
+```bash
+git add .cursor/
+# Add your ADR directory and any submodule files
+git add docs/adr/ # or whatever path you chose
+git commit -m "Add ADR-driven development setup with Cursor integration"
+```
+
+### Benefits
+
+Once set up, your development environment will:
+- **Automatically enforce architectural decisions** during coding
+- **Provide contextual suggestions** that align with your ADRs
+- **Help maintain consistency** across your codebase
+- **Guide new team members** to follow established patterns
+- **Prevent architectural drift** by catching deviations early
+
+The ADR enforcement becomes an active part of your development workflow, making architectural compliance natural rather than an afterthought.
