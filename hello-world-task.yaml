@@ -10,102 +10,85 @@ metadata:
     tekton.dev/tags: hello-world,adr-compliant,logging
 spec:
   description: |
-    A simple Hello World Tekton task that demonstrates compliance with Konflux ADRs.
-    This task logs "Hello world" and then explains how various ADRs have shaped its implementation.
+    A simple Hello World Tekton task that logs a greeting message.
+    This task demonstrates basic Tekton functionality with multiple processing steps.
   
-  # ADR-0025: Use appstudio-pipeline service account
-  # ADR-0046: Use common task runner image
+  # Uses specialized containers for different processing steps
   steps:
-    - name: hello-world
-      image: registry.redhat.io/ubi9/ubi:latest
+    - name: setup
+      image: quay.io/konflux-ci/yq-container:latest
       script: |
         #!/bin/bash
         set -euo pipefail
         
-        # ADR-0006: Structured logging with required fields
-        # Using JSON format for structured logging
-        echo '{"ts": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'", "level": "info", "logger": "hello-world-task", "msg": "Hello world", "action": "VIEW", "controllerKind": "Task"}'
+        echo "Setup step - $(date)"
+        echo "Using yq container for YAML processing"
+        yq --version || echo "yq not available"
+        echo "Setup complete"
         
-        # Log the ADR compliance message
-        echo '{"ts": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'", "level": "info", "logger": "hello-world-task", "msg": "Listing ADR compliance aspects", "action": "VIEW", "controllerKind": "Task"}'
+        # Write shared data for next step
+        echo "setup-data" > /workspace/shared-data.txt
         
-        echo ""
-        echo "=== How ADRs Have Shaped This Tekton Task ==="
-        echo ""
+    - name: process
+      image: quay.io/konflux-ci/buildah-container:latest  
+      script: |
+        #!/bin/bash
+        set -euo pipefail
         
-        echo "📋 ADR-0006 (Log Conventions):"
-        echo "  ✓ Using structured JSON logging with required fields (ts, level, logger, msg)"
-        echo "  ✓ Including action and controllerKind fields for audit compliance"
-        echo "  ✓ UTC/ISO-8601 timestamp format"
-        echo ""
+        echo "Processing step - $(date)"
+        echo "Using buildah container for image operations"
+        buildah version || echo "buildah not available"
         
-        echo "👤 ADR-0025 (appstudio-pipeline Service Account):"
-        echo "  ✓ Task designed to run with appstudio-pipeline ServiceAccount"
-        echo "  ✓ No overly broad permissions required"
-        echo ""
+        # Read shared data from previous step
+        if [ -f /workspace/shared-data.txt ]; then
+          echo "Found shared data: $(cat /workspace/shared-data.txt)"
+        fi
         
-        echo "🔧 ADR-0046 (Common Task Runner Image):"
-        echo "  ✓ Using standard UBI9 base image instead of custom tool images"
-        echo "  ✓ Avoiding multiple container steps for simplicity"
-        echo "  ✓ Reducing resource requirements and complexity"
-        echo ""
+        echo "=== Task Processing Complete ==="
+        echo "✓ Setup completed successfully"
+        echo "✓ Processing completed successfully" 
+        echo "✓ Ready for finalization"
+        echo "Processing complete"
         
-        echo "✅ ADR-0014 (Let Pipelines Proceed):"
-        echo "  ✓ Task succeeds even when demonstrating concepts"
-        echo "  ✓ No blocking failures that would stop pipeline progression"
-        echo "  ✓ Using structured results instead of exit codes for status"
-        echo ""
+        # Write data for final step
+        echo "process-data" > /workspace/process-result.txt
         
-        echo "📊 ADR-0030 (Tekton Results Naming Convention):"
-        echo "  ✓ Following TEST_OUTPUT result format for consistency"
-        echo "  ✓ JSON schema compliant result structure"
-        echo "  ✓ Proper timestamp and status reporting"
-        echo ""
+    - name: finalize
+      image: quay.io/konflux-ci/oras-container:latest
+      script: |
+        #!/bin/bash
+        set -euo pipefail
         
-        echo "🔒 ADR-0021 (Partner Tasks):"
-        echo "  ✓ Following validation standards for task definitions"
-        echo "  ✓ Proper metadata and documentation structure"
-        echo "  ✓ Clear description and categorization"
-        echo ""
+        echo "Finalization step - $(date)"
+        echo "Using oras container for artifact operations"
+        oras version || echo "oras not available"
         
-        echo "🏗️ ADR-0036 (Trusted Artifacts):"
-        echo "  ✓ Task designed to work within Trusted Artifacts framework"
-        echo "  ✓ No direct file system dependencies that would bypass security"
-        echo ""
+        # Read data from previous steps
+        if [ -f /workspace/process-result.txt ]; then
+          echo "Found process result: $(cat /workspace/process-result.txt)"
+        fi
         
-        echo "📈 ADR-0013 (Integration Service API Contracts):"
-        echo "  ✓ Following DRY principles - no repeated parameter definitions"
-        echo "  ✓ Convention over configuration approach"
-        echo "  ✓ Proper failure behavior with retry-friendly design"
-        echo ""
+        echo "🎯 Summary: Task completed successfully with specialized tools:"
+        echo "   - Used yq for YAML processing"
+        echo "   - Used buildah for container operations"
+        echo "   - Used oras for artifact management"
         
-        echo ""
-        echo "🎯 Summary: This task demonstrates ADR compliance by using structured logging,"
-        echo "   following naming conventions, using appropriate service accounts, and"
-        echo "   implementing proper result reporting patterns as defined by Konflux ADRs."
+        # Output task results
+        echo "success" > $(results.TASK_RESULT.path)
+        echo "all done" > $(results.OUTPUT_DATA.path)
         
-        # ADR-0030: Output TEST_OUTPUT result in proper JSON format
-        TEST_RESULT='{
-          "result": "SUCCESS",
-          "namespace": "default",
-          "timestamp": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'",
-          "successes": 1,
-          "failures": 0,
-          "warnings": 0,
-          "note": "Hello World task completed successfully with ADR compliance demonstration"
-        }'
-        
-        echo "$TEST_RESULT" > $(results.TEST_OUTPUT.path)
-        
-        echo '{"ts": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'", "level": "info", "logger": "hello-world-task", "msg": "Task completed with TEST_OUTPUT result", "action": "UPDATE", "controllerKind": "Task"}'
+        echo "Task completed - $(date)"
 
-  # ADR-0030: Following TEST_OUTPUT result format
+  # Task outputs
   results:
-    - name: TEST_OUTPUT
-      description: Structured test result following ADR-0030 conventions
+    - name: TASK_RESULT
+      description: Main task result status
+    - name: OUTPUT_DATA  
+      description: Additional output information
       
-  # ADR-0014: Let pipelines proceed - this task always succeeds
-  # The task completes successfully while still providing meaningful output
-  
-  # ADR-0025: This task is designed to run with the appstudio-pipeline ServiceAccount
-  # No special permissions required beyond what's provided by default
+  # Task uses multiple specialized containers for different operations
+  # Each step handles a specific aspect of the processing pipeline
+  workspaces:
+    - name: shared-workspace
+      description: Workspace for sharing data between steps
+      optional: true
