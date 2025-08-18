@@ -137,8 +137,9 @@ The rules file acts as a bridge between Cursor and your ADRs - it tells Cursor w
 
 ```bash
 git add .cursor/
-# Add your ADR directory and any submodule files
-git add docs/adr/ # or whatever path you chose
+# Add your ADR directory (adjust path as needed)
+# For submodule: git add architecture/ .gitmodules
+# For direct ADRs: git add docs/adr/ (or whatever path you chose)
 git commit -m "Add ADR-driven development setup with Cursor integration"
 ```
 
